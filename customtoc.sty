@@ -1,0 +1,195 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{customtoc}[2026/12/10 v1.17 Wonders Notes typography]
+\RequirePackage{tocloft}
+\RequirePackage{xcolor,needspace}
+\RequirePackage{etoolbox}
+
+% Follow the main document font, including all wondersnotes font options.
+% Override locally if desired, e.g. after loading customtoc:
+%   \renewcommand*{\customtocfont}{\fontencoding{T1}\fontfamily{qtm}\selectfont}
+\newcommand*{\customtocfont}{\normalfont}
+\newcommand*{\customtoc@normalfont}{\normalfont\customtocfont}
+% Reuse the notes palette, with black fallbacks for standalone use.
+\providecolor{NotesPart}{gray}{0}
+\providecolor{NotesSection}{gray}{0}
+\providecolor{NotesSubsection}{gray}{0}
+\providecolor{NotesMuted}{gray}{0}
+
+% Show optional outer chapters, parts, and sections only.
+\setcounter{tocdepth}{1}
+\renewcommand{\thepart}{\arabic{part}}
+\renewcommand{\contentsname}{Contents}
+
+% Number sections within numbered parts. Before the first part, use 1, 2, ...
+\renewcommand*{\thesection}{%
+  \ifnum\value{part}>\z@\thepart.\fi\arabic{section}}
+\@ifundefined{c@chapter}{}{%
+  % In book and report, keep chapter resets until a numbered part begins.
+  \AddToHook{cmd/@chapter/before}[customtoc]{%
+    \ifnum\value{part}>\z@\counterwithout*{section}{chapter}\fi}%
+}
+
+% A left-aligned, bold title matching the notes' part-title typography.
+% No extra ornaments or page-column heading: the entry hierarchy is enough.
+\renewcommand{\cfttoctitlefont}{%
+  \customtoc@normalfont\fontsize{27}{33}\selectfont\bfseries\color{NotesPart}}
+\renewcommand{\cftaftertoctitle}{}
+\setlength{\cftbeforetoctitleskip}{0pt}
+\setlength{\cftaftertoctitleskip}{1.2em}
+
+% Parts and appendix parts follow the notes' upright bold, title-case headings.
+% In article, the part numeral is already included in the entry text.
+\cftsetindents{part}{0pt}{0pt}
+\renewcommand{\cftpartfont}{\customtoc@normalfont\large\bfseries\color{NotesPart}}
+\renewcommand{\cftpartpagefont}{\customtoc@normalfont\normalsize\color{NotesMuted}}
+\renewcommand{\cftpartleader}{\hfill}
+\setlength{\cftbeforepartskip}{0pt}
+
+% Upright text for sections and subsections; keep the hierarchy by size
+% and indentation rather than introducing a different typeface or italics.
+\renewcommand{\cftsecfont}{\customtoc@normalfont\normalsize\color{NotesSection}}
+\renewcommand{\cftsecpagefont}{\customtoc@normalfont\normalsize\color{NotesMuted}}
+\renewcommand{\cftsubsecfont}{\customtoc@normalfont\small\color{NotesSubsection}}
+\renewcommand{\cftsubsecpagefont}{\customtoc@normalfont\small\color{NotesMuted}}
+\setlength{\cftbeforesecskip}{0.23em}
+\setlength{\cftbeforesubsecskip}{0.12em}
+\renewcommand{\cftdotsep}{5.5}
+\renewcommand{\cftsecdotsep}{\cftdotsep}
+\renewcommand{\cftsubsecdotsep}{\cftnodots}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftsecdotsep}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftsubsecdotsep}}
+
+% Let intermediate lines end naturally without stretching the word spaces.
+% Keep tocloft's reserved page-number column and final-line leaders intact.
+% Applied only inside the table-of-contents group below.
+\newcommand*{\customtoc@raggedentry}[1]{%
+  \patchcmd{#1}%
+    {\rightskip \@tocrmarg}%
+    {\rightskip \@tocrmarg\@plus 1fil}%
+    {}{\PackageWarning{customtoc}{Could not enable ragged-right ToC wrapping}}%
+}
+
+% Reapply the columns locally when typesetting the contents. This avoids
+% older preamble overrides leaving oversized gaps after section numbers.
+\newif\ifcustomtoc@chapters
+\newcommand*{\customtoc@columns}{%
+  \ifcustomtoc@chapters
+    \cftsetindents{part}{0.9em}{0pt}%
+    \cftsetindents{section}{1.8em}{4.1em}%
+    \cftsetindents{subsection}{3.3em}{5.2em}%
+  \else
+    \cftsetindents{part}{0pt}{0pt}%
+    \cftsetindents{section}{0.8em}{3.2em}%
+    \cftsetindents{subsection}{2.5em}{4.3em}%
+  \fi
+  \cftsetpnumwidth{2.8em}%
+  \cftsetrmarg{3.8em}%
+  \renewcommand{\cftpnumalign}{r}%
+}
+\customtoc@columns
+
+% Gobbled page labels otherwise produce empty page references in .toc.
+% Restore their Arabic representation without resetting the page counter.
+\newcommand*{\customtoc@ensurepagenumbers}{%
+  \begingroup
+    \protected@edef\customtoc@pagelabel{\thepage}%
+    \ifx\customtoc@pagelabel\@empty
+      \endgroup
+      \gdef\thepage{\arabic{page}}%
+    \else
+      \endgroup
+    \fi}
+
+\newif\ifcustomtoc@firstpart
+\newif\ifcustomtoc@firstchapter
+% Override this in the preamble, after loading customtoc, if desired.
+\newcommand*{\customtocchapterfont}{%
+  \customtoc@normalfont\fontsize{20}{25}\selectfont\bfseries\color{NotesPart}}
+
+% Center chapter titles without their chapter numerals in the ToC.
+% Reserve equal space on both sides; keep page numbers at the right edge.
+\newcommand*{\customtoc@chapterentry}[2]{%
+  \ifnum\c@tocdepth>-3\relax
+    \par
+    \Needspace{6\baselineskip}%
+    \ifcustomtoc@firstchapter
+      \customtoc@firstchapterfalse
+    \else
+      \addvspace{1.6em}%
+    \fi
+    \customtoc@chapterstrue
+    \customtoc@columns
+    \begingroup
+      \edef\customtoc@chapterwidth{\the\dimexpr\linewidth-\@tocrmarg-\@tocrmarg\relax}%
+      \customtocchapterfont
+      \leftskip\z@\rightskip\z@
+      \parindent\z@\parfillskip\@flushglue
+      \interlinepenalty\@M
+      \let\numberline\@gobble
+      \leavevmode\hb@xt@\linewidth{%
+        \hfil
+        \parbox[t]{\customtoc@chapterwidth}{%
+          \centering\strut #1\strut\par}%
+        \hfil
+        \llap{\makebox[\@pnumwidth][r]{%
+          \customtoc@normalfont\normalsize\color{NotesMuted} #2}}}%
+      \par
+    \endgroup
+    \nobreak\vskip 0.5em\relax
+    \customtoc@firstparttrue
+  \fi
+}
+% Install after ordinary begin-document hooks, including other TOC packages.
+\AddToHook{begindocument/end}[customtoc]{%
+  \counterwithin*{section}{part}%
+  % Preserve distinct PDF destinations for chapter sections before Part 1.
+  \@ifundefined{theHchapter}{}{%
+    \renewcommand*{\theHsection}{\theHchapter.\theHpart.\arabic{section}}}%
+  \customtoc@ensurepagenumbers
+  \let\customtoc@originalpartentry\l@part
+  \renewcommand*{\l@part}[2]{%
+    \ifnum\c@tocdepth>\m@ne
+      \par
+      \Needspace{3\baselineskip}%
+      \ifcustomtoc@firstpart
+        \customtoc@firstpartfalse
+      \else
+        \addvspace{1.25em}%
+      \fi
+      \customtoc@originalpartentry{#1}{#2}%
+      % Release tocloft's final nobreak so consecutive parts can paginate.
+      \par\penalty\z@\relax
+    \fi}%
+  \let\customtoc@originaltableofcontents\tableofcontents
+  \renewcommand{\tableofcontents}{%
+    \customtoc@ensurepagenumbers
+    \begingroup
+      % Select the renderer here so later preamble overrides cannot bypass it.
+      \let\l@chapter\customtoc@chapterentry
+      \customtoc@normalfont\normalsize\color{black}%
+      \setlength{\parindent}{0pt}%
+      \setlength{\parskip}{0pt}%
+      \sloppy
+      % Keep words, including explicitly hyphenated compounds, intact.
+      \hyphenpenalty=10000\relax
+      \exhyphenpenalty=10000\relax
+      \customtoc@raggedentry\customtoc@originalpartentry
+      \customtoc@raggedentry\l@section
+      \customtoc@raggedentry\l@subsection
+      \hfuzz=0pt\relax
+      \customtoc@chaptersfalse
+      \customtoc@columns
+      \customtoc@firstparttrue
+      \customtoc@firstchaptertrue
+      \cftpagenumberson{part}%
+      \cftpagenumberson{section}%
+      \cftpagenumberson{subsection}%
+      % Black entry titles; blue clickable page numbers only in this ToC.
+      \@ifpackageloaded{hyperref}{%
+        \hypersetup{colorlinks=true,linkcolor=blue,linktoc=page}%
+      }{}%
+      \customtoc@originaltableofcontents
+    \endgroup}%
+}
+
+\endinput

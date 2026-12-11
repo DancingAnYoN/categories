@@ -1,0 +1,118 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{martellibook}[2026/12/09 v1.0 Book design based on arXiv:1610.02592v3]
+
+% Reference: Bruno Martelli, An Introduction to Geometric Topology
+% https://arxiv.org/abs/1610.02592v3
+%
+% Use \documentclass[11pt]{amsbook} and compile with pdfLaTeX.
+% Install cmbright, cm-super and hfbright for the matching outline fonts.
+% Load with [notheorems] if the document defines its own theorem environments.
+% The imprint and dedication commands are optional.
+
+\@ifclassloaded{amsbook}{}{%
+  \PackageError{martellibook}{The amsbook document class is required}%
+    {Use \string\documentclass[11pt]{amsbook} for the reference layout.}%
+  \endinput
+}
+
+\newif\ifmartellibook@theorems
+\martellibook@theoremstrue
+\DeclareOption{notheorems}{\martellibook@theoremsfalse}
+\ProcessOptions\relax
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage{amsmath,amssymb,mathrsfs}
+\RequirePackage{cmbright}
+\RequirePackage{graphicx}
+\RequirePackage{etoolbox}
+
+% AMS headings request small caps. CM Bright uses upright text in their place.
+\DeclareFontShape{T1}{cmbr}{m}{sc}{<->ssub*cmbr/m/n}{}
+
+% Retain the original AMS supplementary symbols alongside CM Bright math.
+\AtBeginDocument{%
+  \input{umsa.fd}%
+  \input{umsb.fd}%
+}
+
+\numberwithin{section}{chapter}
+\numberwithin{subsection}{section}
+\numberwithin{figure}{chapter}
+\numberwithin{table}{chapter}
+
+\renewcommand*{\l@subsection}{\@tocline{2}{0pt}{2.5pc}{5pc}{}}
+
+\ifmartellibook@theorems
+  \theoremstyle{plain}
+  \newtheorem{lemma}{Lemma}[section]
+  \newtheorem{theorem}[lemma]{Theorem}
+  \newtheorem{proposition}[lemma]{Proposition}
+  \newtheorem{corollary}[lemma]{Corollary}
+  \newtheorem{conjecture}[lemma]{Conjecture}
+
+  \theoremstyle{definition}
+  \newtheorem{definition}[lemma]{Definition}
+  \newtheorem{fact}[lemma]{Fact}
+  \newtheorem{question}[lemma]{Question}
+  \newtheorem{problem}[lemma]{Problem}
+  \newtheorem{example}[lemma]{Example}
+  \newtheorem{exercise}[lemma]{Exercise}
+
+  \theoremstyle{remark}
+  \newtheorem{remark}[lemma]{Remark}
+  \newtheorem{warning}[lemma]{Warning}
+  \theoremstyle{plain}
+\fi
+
+% Use the AMS caption measure and label size with a 9 pt caption body.
+\patchcmd{\@makecaption}
+  {\@captionfont\upshape\enspace#2}
+  {\@captionfont\upshape\enspace\footnotesize{#2}}
+  {}{\PackageWarningNoLine{martellibook}{Could not set the caption body size}}
+
+% Add the title-page space inside the AMS layout so the title and author
+% fields can also be used as plain text in PDF metadata.
+\patchcmd{\@maketitle}
+  {\@title\par}
+  {\vspace{3cm}\@title\par}
+  {}{\PackageWarningNoLine{martellibook}{Could not set the title position}}
+\patchcmd{\@maketitle}
+  {\mdseries\authors\par}
+  {\mdseries\authors\ifx\@empty\authors\else\\\vspace{12cm}\fi\par}
+  {}{\PackageWarningNoLine{martellibook}{Could not set the author position}}
+
+% Call immediately after \maketitle to fill the verso of the title page.
+% Arguments are the author/affiliation lines, a URL or other text, and edition.
+\newcommand{\MartelliImprint}[3]{%
+  \thispagestyle{empty}%
+  \begin{center}
+    #1\\\par
+    \vspace{1cm}%
+    #2\par
+    \vspace{5cm}%
+    #3\\\par
+    \vspace{1cm}%
+  \end{center}%
+  \clearpage
+}
+
+% Place a separate dedication on a recto page before the contents.
+\newcommand{\MartelliDedication}[1]{%
+  \cleardoublepage
+  \thispagestyle{empty}%
+  \null\vspace{\stretch{1}}%
+  \begin{flushright}
+    \emph{#1}%
+  \end{flushright}%
+  \vspace{\stretch{2}}\null
+  \clearpage
+}
+
+\RequirePackage{hyperref}
+\hypersetup{linktoc=page}
+\pdfstringdefDisableCommands{%
+  \def\enspace{ }%
+  \let\noindent\@empty
+}
+
+\endinput

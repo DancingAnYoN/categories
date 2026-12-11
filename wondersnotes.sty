@@ -1,0 +1,749 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{wondersnotes}[2026/12/09 v1.23 Larger article section headings]
+
+% Replace the old styling block with \usepackage{wondersnotes}.
+% Load customtoc (if used) and hyperref after this package.
+% Palatino is the default text font.
+% Use \usepackage[termes]{wondersnotes} for TeX Gyre Termes text and
+% Computer Modern math, matching Yuji Tachikawa's topology notes.
+% Use \usepackage[euler]{wondersnotes} to select Euler-VM math.
+% Use \usepackage[mathpazo]{wondersnotes} to select Palatino/Pazo math.
+% Use \usepackage[newtx]{wondersnotes} for free Times-like NewTX text + math.
+% Use \usepackage[newtxmath]{wondersnotes} for NewTX math only,
+% keeping the current text font (e.g., [termes,newtxmath]).
+% Use \usepackage[termes,mathpazo]{wondersnotes} for Termes text and Pazo math.
+% Use \usepackage[termes,euler]{wondersnotes} for Termes text and Euler math.
+% Text and math options are independent; NewTX math takes precedence over
+% Euler-VM and Pazo math when explicitly selected.
+% Numbered parts, starred parts, and appendix parts are left-aligned.
+% With \documentclass[11pt,a4paper]{article}, use [martelli] for the
+% compact article layout based on arXiv:1610.02592v3. This selects CM Bright
+% by default. Explicit font options still select the fonts documented above.
+
+\newif\ifwn@termes
+\wn@termesfalse
+\newif\ifwn@euler
+\wn@eulerfalse
+\newif\ifwn@mathpazo
+\wn@mathpazofalse
+\newif\ifwn@newtx
+\wn@newtxfalse
+\newif\ifwn@newtxmath
+\wn@newtxmathfalse
+\newif\ifwn@martelli
+\newif\ifwn@explicitfont
+\newif\ifwn@bright
+\DeclareOption{termes}{\wn@termestrue\wn@explicitfonttrue}
+\DeclareOption{euler}{\wn@eulertrue\wn@explicitfonttrue}
+\DeclareOption{mathpazo}{\wn@mathpazotrue\wn@explicitfonttrue}
+\DeclareOption{newtx}{\wn@newtxtrue\wn@newtxmathtrue\wn@explicitfonttrue}
+\DeclareOption{newtxmath}{\wn@newtxmathtrue\wn@explicitfonttrue}
+\DeclareOption{martelli}{\wn@martellitrue}
+\ProcessOptions\relax
+\ifwn@martelli
+  \ifwn@explicitfont\else\wn@brighttrue\fi
+  \@ifpackageloaded{amsmath}{}{\PassOptionsToPackage{leqno}{amsmath}}
+\fi
+
+% ----------------------------------------------------------------------
+% Fonts and the original mathematical / figure tools
+% ----------------------------------------------------------------------
+\RequirePackage[T1]{fontenc}
+% Choose the text font independently of the mathematical font.
+% The [newtx] shortcut supplies both NewTX text and NewTX math.
+\ifwn@bright\else
+  \ifwn@newtx
+    \RequirePackage{newtxtext}
+  \else
+    % Pazo also selects Palatino text; [termes] can override that choice.
+    % Do not load Pazo when NewTX math is selected (avoids competing math fonts).
+    \ifwn@mathpazo
+      \ifwn@newtxmath\else
+        \RequirePackage{mathpazo}
+      \fi
+    \else
+      \ifwn@termes\else
+        \RequirePackage{palatino}
+      \fi
+    \fi
+    \ifwn@termes
+      \RequirePackage{tgtermes}
+    \fi
+  \fi
+\fi
+\RequirePackage{microtype}
+\RequirePackage[shortlabels]{enumitem}
+\RequirePackage{mathtools,amssymb,amsfonts,amsthm}
+% Finalize the math font before bm prepares its bold symbol fonts.
+\ifwn@bright
+  \RequirePackage{mathrsfs,cmbright}
+  \DeclareFontShape{T1}{cmbr}{m}{sc}{<->ssub*cmbr/m/n}{}
+  \DeclareFontShape{T1}{cmbr}{bx}{sc}{<->ssub*cmbr/bx/n}{}
+  % The reference uses the standard AMS supplementary glyphs.
+  \AtBeginDocument{\input{umsa.fd}\input{umsb.fd}}
+\else
+  \ifwn@newtxmath
+    \RequirePackage{newtxmath}
+  \else
+    \ifwn@euler
+      \RequirePackage{eulervm}
+    \fi
+  \fi
+\fi
+\RequirePackage{bm}
+\RequirePackage{array,tabularx,booktabs}
+\RequirePackage{graphicx,wrapfig,float,caption}
+\RequirePackage{setspace,multicol}
+\RequirePackage{tikz,physics,cancel}
+\RequirePackage{xcolor,sectsty,geometry,fancyhdr,etoolbox,needspace}
+\ifwn@martelli
+  \RequirePackage{aliascnt}
+\fi
+
+% ----------------------------------------------------------------------
+% Black typography throughout; retain existing color names for compatibility
+% ----------------------------------------------------------------------
+\colorlet{NotesBlue}{black}
+\colorlet{NotesMuted}{black}
+\colorlet{NotesPart}{black}
+\colorlet{NotesSection}{black}
+\colorlet{NotesSubsection}{black}
+\colorlet{NotesStatement}{black}
+
+% ----------------------------------------------------------------------
+% Page, paragraph, and list layout
+% ----------------------------------------------------------------------
+\ifwn@martelli
+  \geometry{centering,includehead,textwidth=30pc,textheight=584pt,
+    headheight=15pt,headsep=7pt,footskip=18pt}
+  \setlength{\parindent}{18pt}
+  \setlength{\parskip}{0pt}
+  \setlength{\textfloatsep}{15pt plus 12pt}
+\else
+  \geometry{
+    a4paper,
+    left=29mm,
+    right=29mm,
+    top=25mm,
+    bottom=27mm,
+    includeheadfoot,
+    headheight=15pt,
+    headsep=7mm,
+    footskip=11mm
+  }
+  \setstretch{1.06}
+  \setlength{\parindent}{1.25em}
+  \setlength{\parskip}{0.2em plus 0.1em minus 0.05em}
+\fi
+\setlength{\emergencystretch}{2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+
+\setlist{
+  leftmargin=*,
+  topsep=0.5em,
+  itemsep=0.2em,
+  parsep=0.1em,
+  partopsep=0pt
+}
+\setlist[itemize,1]{label=\textcolor{NotesStatement}{\textbullet}}
+\setlist[description]{font=\normalfont\bfseries\color{NotesStatement}}
+
+% ----------------------------------------------------------------------
+% Headings: preserve the document's section numbering and ToC layout
+% ----------------------------------------------------------------------
+\renewcommand{\thepart}{\arabic{part}}
+
+% Decorative part labels, matching the title-page flourishes.
+% Keep the class's own \part machinery for counters, optional short
+% titles, contents entries, bookmarks, and starred headings.
+\newcommand*{\wn@partflourish}[1]{%
+  \tikz[baseline=-0.3ex,line width=0.35pt,xscale=#1]{%
+    \draw (0,0) -- (0.75,0)
+      .. controls (1.00,0) and (1.06,0.20) .. (0.88,0.20)
+      .. controls (0.75,0.20) and (0.77,0.07) .. (0.88,0.07);
+  }%
+}
+\newcommand*{\wn@partlabel}[1]{%
+  \wn@partflourish{1}\hspace{0.6em}%
+  #1%
+  \hspace{0.6em}\wn@partflourish{-1}%
+}
+\newcommand*{\wn@partnumberstyle}{%
+  \normalfont\fontsize{20}{25}\selectfont\itshape
+  \color{NotesPart}\raggedright}
+\partnumberfont{\wn@partnumberstyle\wn@partlabel}
+\parttitlefont{%
+  \normalfont\fontsize{27}{33}\selectfont\bfseries
+  \color{NotesPart}\raggedright}
+
+% ----------------------------------------------------------------------
+% Optional outer divisions for article: chapter > part > section
+% Use \chapter[Short ToC title]{Full heading}, or \chapter*{Unnumbered}.
+% The first numbered chapter enables 1 / 1.1 / 1.1.1 numbering.
+% Install the public command at begin-document so packages still recognize
+% article as article while they initialize. Native book/report chapters
+% are left to their document class.
+% ----------------------------------------------------------------------
+\newif\ifwn@articlechapters
+\@ifundefined{chapter}{\wn@articlechapterstrue}{\wn@articlechaptersfalse}
+\newif\ifwn@chapters
+\wn@chaptersfalse
+
+\ifwn@articlechapters
+  \newcommand*{\wn@enablechapters}{%
+    \ifwn@chapters\else
+      \global\wn@chapterstrue
+      \@addtoreset{part}{chapter}%
+      \@addtoreset{section}{part}%
+    \fi
+    \global\wn@appendixfalse
+    \gdef\thepart{\thechapter.\arabic{part}}%
+    \gdef\thesection{\thepart.\arabic{section}}%
+    \gdef\theHchapter{\arabic{chapter}}%
+    \gdef\theHpart{chapter.\arabic{chapter}.part.\arabic{part}}%
+    \gdef\theHsection{\theHpart.\arabic{section}}%
+    % Bookmark levels are contiguous, with sections still at level 1.
+    \gdef\toclevel@chapter{-1}%
+    \gdef\toclevel@part{0}%
+  }
+
+  % When customtoc is absent, allow the longer numbers in the article ToC.
+  % Apply this while reading a chapter entry, before its child entries.
+  \newcommand*{\wn@plainchaptertoc}{%
+    \@ifpackageloaded{tocloft}{%
+      \cftsetindents{section}{0.8em}{4.1em}%
+      \cftsetindents{subsection}{2.5em}{5.2em}%
+      \cftsetindents{subsubsection}{4em}{6.3em}%
+    }{%
+      \@ifpackageloaded{titletoc}{}{%
+        \def\l@section##1##2{%
+          \@dottedtocline{1}{0.8em}{4.1em}{\bfseries ##1}{##2}}%
+        \def\l@subsection{\@dottedtocline{2}{2.5em}{5.2em}}%
+        \def\l@subsubsection{\@dottedtocline{3}{4em}{6.3em}}%
+      }%
+    }%
+  }
+
+  \newcommand*{\wn@chaptertitle}[1]{%
+    \@ifundefined{NR@gettitle}
+      {\def\@currentlabelname{#1}}{\NR@gettitle{#1}}%
+  }
+
+  \newcommand*{\wn@chapterhead}[2]{%
+    \vspace*{0.045\textheight}%
+    {\parindent\z@\centering\normalfont\color{NotesPart}%
+      \interlinepenalty\@M
+      \ifstrempty{#1}{}{%
+        {\fontsize{23}{29}\selectfont\itshape
+          \wn@partlabel{#1}\par}%
+        \nobreak\vskip 0.55cm}%
+      {\fontsize{34}{41}\selectfont\bfseries #2\par}%
+      \nobreak\vskip 1.1cm}%
+    \@afterheading
+  }
+
+  \newcommand*{\wn@chapter}{%
+    \clearpage
+    \thispagestyle{plain}%
+    \global\@topnum\z@
+    \@afterindentfalse
+    \secdef\wn@numberedchapter\wn@starredchapter
+  }
+  \def\wn@numberedchapter[#1]#2{%
+    \wn@enablechapters
+    \wn@chaptertitle{#1}%
+    \ifnum\c@secnumdepth>-3\relax
+      \refstepcounter{chapter}%
+      \addcontentsline{toc}{chapter}{\protect\numberline{\thechapter}#1}%
+      \wn@chapterhead{\chaptername~\thechapter}{#2}%
+    \else
+      \@ifpackageloaded{hyperref}{\phantomsection}{}%
+      \addcontentsline{toc}{chapter}{#1}%
+      \wn@chapterhead{}{#2}%
+    \fi
+  }
+  \newcommand*{\wn@starredchapter}[1]{%
+    \wn@chaptertitle{#1}%
+    \@ifpackageloaded{hyperref}{\phantomsection}{}%
+    \wn@chapterhead{}{#1}%
+  }
+  \AtBeginDocument{%
+    \@ifundefined{chapter}{%
+      \newcounter{chapter}%
+      \providecommand*{\chaptername}{Chapter}%
+      \let\chapter\wn@chapter
+      \providecommand*{\l@chapter}[2]{%
+        \wn@plainchaptertoc
+        \@dottedtocline{-2}{0pt}{2.3em}{\bfseries #1}{#2}}%
+    }{}%
+  }
+\fi
+
+% Section headings preserve the capitalization supplied in the title.
+% Wrap headings at spaces rather than splitting or hyphenating words.
+% The line-breaking settings are local to the heading paragraphs.
+\newcommand*{\wn@headingwrap}{%
+  \raggedright
+  \hyphenpenalty=10000\relax
+  \exhyphenpenalty=10000\relax}
+\ifwn@martelli
+  \sectionfont{\normalfont\Large\bfseries\wn@headingwrap\color{NotesSection}}
+  \subsectionfont{\normalfont\large\bfseries\wn@headingwrap\color{NotesSubsection}}
+  \subsubsectionfont{\normalfont\normalsize\itshape\color{NotesSubsection}}
+  \renewcommand{\section}{\@startsection{section}{1}{\z@}%
+    {9pt plus 13pt}{6.5pt}{\SS@sectfont}}
+  \renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+    {6.5pt plus 9pt}{4pt}{\SS@subsectfont}}
+  \renewcommand{\subsubsection}{\@startsection{subsubsection}{3}{\parindent}%
+    {6.5pt plus 9pt}{-.5em}{\SS@subsubsectfont}}
+  \renewcommand*{\@seccntformat}[1]{\csname the#1\endcsname.\enspace}
+  \patchcmd{\@sect}{\@svsec #8}{\@svsec #8\@addpunct{.}}{}{}
+  % Keep the article class's author, date, and \thanks handling.
+  \@ifundefined{@maketitle}{%
+    \patchcmd{\maketitle}{\LARGE\@title}{\LARGE\bfseries\@title}{}{}%
+  }{%
+    \patchcmd{\@maketitle}{{\LARGE\@title\par}\vskip1.5em}
+      {{\LARGE\bfseries\@title\par}\vskip.8em}{}{}%
+    \patchcmd{\@maketitle}{\vskip2em}{\vskip.6em}{}{}%
+    \patchcmd{\@maketitle}{\vskip1em{\large\@date}}
+      {\ifx\@date\@empty\else\vskip.6em{\small\@date}\fi}{}{}%
+    \patchcmd{\@maketitle}{\par\vskip1.5em}{\par\vskip.7em}{}{}%
+  }
+\else
+  \sectionfont{\normalfont\Large\bfseries\wn@headingwrap\color{NotesSection}}
+  \subsectionfont{\normalfont\large\bfseries\wn@headingwrap\color{NotesSubsection}}
+  \subsubsectionfont{\normalfont\normalsize\bfseries\color{NotesSubsection}}
+\fi
+\paragraphfont{\normalfont\normalsize\bfseries\color{NotesStatement}}
+\@ifundefined{chapter}{}{%
+  \chapterfont{\normalfont\huge\bfseries\color{NotesPart}}}
+
+% ----------------------------------------------------------------------
+% Material that may be skipped on a first reading
+% \advancedsection[Short ToC title]{Full heading}
+% This is an ordinary numbered section with an asterisk in its title.
+% ----------------------------------------------------------------------
+\DeclareRobustCommand{\advancedsectionmark}{%
+  \nobreak\hspace{0.15em}\textsuperscript{\normalfont*}}
+
+\newcommand{\advancedsection}[2][]{%
+  \ifstrempty{#1}
+    {\section{#2\advancedsectionmark}}
+    {\section[#1\advancedsectionmark]{#2\advancedsectionmark}}%
+}
+
+% Optional legend, for example immediately after \tableofcontents.
+\newcommand{\advancedsectionsnote}{%
+  \par\addvspace{0.8\baselineskip}%
+  {\normalfont\small\noindent
+    \textsuperscript{*}\enspace Sections marked with an asterisk may be
+    skipped on a first reading.\par}%
+}
+
+% ----------------------------------------------------------------------
+% Researcher lists
+% \begin{researchers}[2]{Researchers in Gravitation}
+%   \researcher{Albert Einstein}
+%   \researcher[Black hole thermodynamics]{Stephen Hawking}
+% \end{researchers}
+% The optional column count defaults to two; use [1] for a single column.
+% Use an empty heading, {}, inside an existing section when desired.
+% ----------------------------------------------------------------------
+\newenvironment{researchers}[2][2]{%
+  \par\addvspace{0.7\baselineskip}%
+  \def\wn@researchercolumns{#1}%
+  \ifnum\wn@researchercolumns<1\relax
+    \PackageError{wondersnotes}{Researcher lists need at least one column}%
+      {Use a column count from 1 to 10.}%
+    \def\wn@researchercolumns{1}%
+  \fi
+  \ifnum\wn@researchercolumns>10\relax
+    \PackageError{wondersnotes}{Researcher lists support at most ten columns}%
+      {Use a column count from 1 to 10.}%
+    \def\wn@researchercolumns{10}%
+  \fi
+  \setlength{\columnsep}{2em}%
+  \setlength{\columnseprule}{0pt}%
+  \setlength{\multicolsep}{0.5\baselineskip}%
+  \def\wn@researcherheading{%
+    \ifstrempty{#2}{}{%
+      {\noindent\normalfont\large\bfseries\scshape
+        \color{NotesSection}#2\par}\nobreak}%
+  }%
+  \ifnum\wn@researchercolumns>1\relax
+    \begin{multicols}{\wn@researchercolumns}%
+      [\wn@researcherheading][4\baselineskip]%
+    \raggedcolumns
+  \else
+    \Needspace{4\baselineskip}%
+    \wn@researcherheading
+  \fi
+  \raggedright
+  \setlength{\parindent}{0pt}%
+  \setlength{\parskip}{0pt}%
+  \ignorespaces
+}{%
+  \par
+  \ifnum\wn@researchercolumns>1\relax
+    \end{multicols}%
+  \fi
+  \par\addvspace{0.7\baselineskip}%
+  \ignorespacesafterend
+}
+
+\newcommand*{\wn@researchernamefont}{%
+  \normalfont\normalsize\bfseries\color{NotesStatement}}
+
+\newcommand{\wn@researcherentry}[2]{%
+  % Keep a name and its optional short note in the same column.
+  \noindent\parbox[t]{\linewidth}{%
+    \raggedright
+    \setlength{\parindent}{0pt}%
+    \setlength{\parskip}{0pt}%
+    {\noindent\wn@researchernamefont #2\par}%
+    \ifstrempty{#1}{}{%
+      {\normalfont\small\itshape\color{NotesMuted}#1\par}}}%
+}
+
+\newcommand{\researcher}[2][]{%
+  \par\addvspace{0.5\baselineskip}%
+  \wn@researcherentry{#1}{#2}%
+  \par
+  \ignorespaces
+}
+
+\newcommand{\wn@personitem}[2][]{%
+  \item\wn@researcherentry{#1}{#2}%
+  \par
+  \ignorespaces
+}
+
+% A numbered two-column list with an ornamental People heading.
+% Numbering continues across columns and restarts in each People list.
+% \begin{people}
+%   \item Albert Einstein
+%   \item Roger Penrose
+% \end{people}
+% \person[Optional note]{Name} and \researcher{Name} also work as entries.
+\newenvironment{people}{%
+  \renewcommand*{\wn@researchernamefont}{%
+    \normalfont\normalsize\color{NotesStatement}}%
+  \begin{researchers}[2]{%
+    \centering\normalfont\fontsize{19}{25}\selectfont\itshape
+    \wn@partlabel{People}}%
+  \normalfont\normalsize\color{NotesStatement}%
+  \begin{enumerate}[%
+    label=\arabic*.,align=right,
+    leftmargin=3em,labelwidth=2.4em,labelsep=0.6em,
+    topsep=0pt,partopsep=0pt,parsep=0pt,
+    itemsep=0.5\baselineskip,listparindent=0pt]%
+  \let\person\wn@personitem
+  \let\researcher\wn@personitem
+  \ignorespaces
+}{%
+  \end{enumerate}%
+  \end{researchers}%
+  \ignorespacesafterend
+}
+
+% ----------------------------------------------------------------------
+% Page styles
+% Set a short running title for the standard notes layout in the preamble.
+% \renewcommand{\notesrunningtitle}{Wonders of Group Theory}
+% ----------------------------------------------------------------------
+\newcommand{\notesrunningtitle}{}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\small\color{NotesMuted}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+
+\ifwn@martelli
+  \pagestyle{plain}
+\else
+  \pagestyle{fancy}
+  \fancyhf{}
+  \fancyhead[L]{\small\itshape\color{NotesMuted}\notesrunningtitle}
+  \fancyhead[R]{\small\color{NotesMuted}\thepage}
+  \renewcommand{\headrulewidth}{0.3pt}
+  \renewcommand{\footrulewidth}{0pt}
+\fi
+
+% ----------------------------------------------------------------------
+% Captions and tables
+% ----------------------------------------------------------------------
+\ifwn@martelli
+  \numberwithin{figure}{section}
+  \numberwithin{table}{section}
+  \captionsetup{margin=3pc,font=footnotesize,labelfont={normalsize,color=NotesStatement},
+    labelsep=period,skip=12pt}
+\else
+  \captionsetup{
+    font=small,
+    labelfont={bf,color=NotesStatement},
+    labelsep=period,
+    skip=7pt
+  }
+\fi
+\renewcommand{\arraystretch}{1.12}
+
+% ----------------------------------------------------------------------
+% Theorem environments: independent by part or shared by article section
+% ----------------------------------------------------------------------
+\ifwn@martelli
+  \newtheoremstyle{notesresult}
+    {6.85pt plus 2.74pt minus 2.74pt}{6.85pt plus 2.74pt minus 2.74pt}
+    {\itshape}{\parindent}{\normalfont\color{NotesStatement}}%
+    {.}{5pt plus 1pt minus 1pt}{}
+  \newtheoremstyle{notesupright}
+    {6.85pt plus 2.74pt minus 2.74pt}{6.85pt plus 2.74pt minus 2.74pt}
+    {\normalfont}{\parindent}{\normalfont\color{NotesStatement}}%
+    {.}{5pt plus 1pt minus 1pt}{}
+  \let\th@notesremark\th@notesupright
+\else
+  \newtheoremstyle{notesupright}
+    {0.7\baselineskip}
+    {0.6\baselineskip}
+    {\normalfont}
+    {0pt}
+    {\normalfont\bfseries\color{NotesStatement}}
+    {.}
+    {0.65em}
+    {}
+
+  \newtheoremstyle{notesremark}
+    {0.6\baselineskip}
+    {0.6\baselineskip}
+    {\normalfont}
+    {0pt}
+    {\normalfont\itshape\color{NotesMuted}}
+    {.}
+    {0.65em}
+    {}
+\fi
+
+\newcounter{appendixpart}
+\renewcommand{\theappendixpart}{\Alph{appendixpart}}
+\newif\ifwn@appendix
+\wn@appendixfalse
+\newcounter{specialpart}
+\newif\ifwn@specialpart
+\wn@specialpartfalse
+
+\newcommand*{\wn@numberprefix}{%
+  \ifwn@appendix\theappendixpart\else\thepart\fi}
+\newcommand*{\wn@hyperprefix}{%
+  \ifwn@specialpart specialpart.\wn@specialpartid%
+  \else
+  \ifwn@appendix appendix.\arabic{appendixpart}%
+  \else
+    \ifwn@chapters chapter.\arabic{chapter}.\fi
+    part.\arabic{part}%
+  \fi\fi}
+
+\ifwn@martelli
+  \newcounter{wn@statement}[section]
+  \renewcommand*{\thewn@statement}{\thesection.\arabic{wn@statement}}
+  \def\theHwn@statement{\theHsection.\arabic{wn@statement}}
+  \newcommand*{\wn@newtheorem}[2]{%
+    \newaliascnt{#1}{wn@statement}%
+    \newtheorem{#1}[#1]{#2}%
+    \aliascntresetthe{#1}%
+    \expandafter\providecommand\csname #1autorefname\endcsname{#2}%
+  }
+  \theoremstyle{notesresult}
+\else
+  \newcommand*{\wn@newtheorem}[2]{%
+    \newtheorem{#1}{#2}[part]%
+    \expandafter\renewcommand\csname the#1\endcsname{%
+      \ifwn@specialpart\else\wn@numberprefix.\fi\arabic{#1}}%
+  }
+  \theoremstyle{notesupright}
+\fi
+\wn@newtheorem{theorem}{Theorem}
+\wn@newtheorem{proposition}{Proposition}
+\wn@newtheorem{corollary}{Corollary}
+\wn@newtheorem{lemma}{Lemma}
+\theoremstyle{notesupright}
+\wn@newtheorem{definition}{Definition}
+\wn@newtheorem{example}{Example}
+\wn@newtheorem{nexample}{Non-Example}
+\wn@newtheorem{question}{Question}
+\wn@newtheorem{answer}{Answer}
+\wn@newtheorem{solution}{Solution}
+\wn@newtheorem{axiom}{Axiom}
+\wn@newtheorem{properties}{Properties}
+\wn@newtheorem{open}{Open Problem}
+\wn@newtheorem{idea}{Idea}
+\wn@newtheorem{problem}{Problem}
+
+\theoremstyle{notesremark}
+\wn@newtheorem{remark}{Remark}
+\theoremstyle{notesupright}
+
+% Use amsthm's proof machinery so optional titles, \qedhere, and
+% proofs ending in displayed equations continue to work.
+\renewenvironment{proof}[1][\proofname]{%
+  \par\pushQED{\qed}%
+  \normalfont\topsep=6pt\relax
+  \trivlist
+  \item[\hskip\labelsep
+    \normalfont\color{NotesStatement}%
+    \ifwn@martelli\hskip\parindent\else\bfseries\fi
+    #1\@addpunct{.}]%
+  \ignorespaces
+}{%
+  \popQED\endtrivlist\@endpefalse
+}
+
+% Counter names used when entering an appendix or a special part.
+\ifwn@martelli
+  \newcommand*{\wn@theoremlist}{wn@statement}
+\else
+  \newcommand*{\wn@theoremlist}{%
+    theorem,proposition,corollary,lemma,definition,example,nexample,%
+    question,answer,solution,remark,axiom,properties,open,idea,problem}
+\fi
+\newcommand*{\wn@resettheorem}[1]{\setcounter{#1}{0}}
+\newcommand*{\wn@hypertheorem}[1]{%
+  \expandafter\def\csname theH#1\endcsname{%
+    \wn@hyperprefix.\arabic{#1}}%
+}
+
+% ----------------------------------------------------------------------
+% Appendix parts: A, B, ...; sections A.1, B.1, ...
+% Theorems also restart with each appendix: A.1, B.1, ...
+% ----------------------------------------------------------------------
+\newcommand*{\wn@appendixparthead}[2]{%
+  {\wn@partnumberstyle\wn@partlabel{Appendix~#1}\par\nobreak}%
+  #2%
+}
+
+\newcommand{\appendixpart}[1]{%
+  \wn@appendixtrue
+  \refstepcounter{appendixpart}%
+  \setcounter{section}{0}%
+  \ifwn@martelli\setcounter{figure}{0}\setcounter{table}{0}\fi
+  \expandafter\forcsvlist\expandafter\wn@resettheorem
+    \expandafter{\wn@theoremlist}%
+  \renewcommand{\thesection}{\theappendixpart.\arabic{section}}%
+  \ifdefined\theHsection
+    \renewcommand{\theHsection}{%
+      appendix.\arabic{appendixpart}.\arabic{section}}%
+  \fi
+  % Match the numbered part's two-line layout. The enclosing \part*
+  % supplies the ordinary part title font and the surrounding spacing.
+  % Freeze the appendix letter and retain a plain title for \nameref.
+  \begingroup
+    \edef\wn@next{\endgroup
+      \noexpand\part*{%
+        \noexpand\wn@appendixparthead{\theappendixpart}{\unexpanded{#1}}}%
+      \noexpand\def\noexpand\@currentlabelname{%
+        Appendix \theappendixpart: \unexpanded{#1}}}%
+  \wn@next
+  \addcontentsline{toc}{part}{Appendix \theappendixpart: #1}%
+}
+
+% ----------------------------------------------------------------------
+% Unnumbered special parts, with a plain entry in the table of contents.
+% The environment is scoped: sections and statements start at 1 inside,
+% and the enclosing division's numbering resumes after \end{specialpart}.
+% Ordinary part and appendix-part counters are not advanced.
+%
+% \begin{specialpart}{Julia and Mathematica Programs}
+%   \section{Julia Programs}
+%   ...
+%   \section{Mathematica Programs}
+%   ...
+% \end{specialpart}
+%
+% An optional short contents/bookmark title is also supported:
+% \begin{specialpart}[Programs]{Julia and Mathematica Programs}
+% ----------------------------------------------------------------------
+\edef\wn@specialcounterlist{%
+  section,subsection,subsubsection,paragraph,subparagraph,%
+  \ifwn@martelli figure,table,\fi\wn@theoremlist}
+\newcommand*{\wn@savespecialcounter}[1]{%
+  \expandafter\edef\csname wn@special@saved@#1\endcsname{%
+    \number\value{#1}}%
+  \setcounter{#1}{0}%
+}
+\newcommand*{\wn@restorespecialcounter}[1]{%
+  \setcounter{#1}{\csname wn@special@saved@#1\endcsname}%
+}
+
+\newcommand*{\wn@specialparthead}[2]{%
+  % Write the contents entry on the heading page, including in book/report
+  % classes whose \part* command returns on the following content page.
+  \@ifpackageloaded{hyperref}{\phantomsection}{}%
+  \addcontentsline{toc}{part}{#1}%
+  #2%
+}
+
+\newenvironment{specialpart}[2][]{%
+  \par
+  \stepcounter{specialpart}%
+  % Freeze the anchor namespace so nested special parts remain independent.
+  \edef\wn@specialpartid{\arabic{specialpart}}%
+  \wn@specialparttrue
+  \wn@appendixfalse
+  \expandafter\forcsvlist\expandafter\wn@savespecialcounter
+    \expandafter{\wn@specialcounterlist}%
+  \renewcommand{\thesection}{\arabic{section}}%
+  \ifdefined\theHsection
+    \renewcommand{\theHsection}{%
+      specialpart.\wn@specialpartid.section.\arabic{section}}%
+  \fi
+  % Sections belong directly to this part, including in book/report classes
+  % where an ordinary part would otherwise expect an intervening chapter.
+  \@ifpackageloaded{hyperref}{%
+    \edef\toclevel@section{\number\numexpr\toclevel@part+1\relax}%
+    \edef\toclevel@subsection{\number\numexpr\toclevel@section+1\relax}%
+    \edef\toclevel@subsubsection{\number\numexpr\toclevel@section+2\relax}%
+    \edef\toclevel@paragraph{\number\numexpr\toclevel@section+3\relax}%
+    \edef\toclevel@subparagraph{\number\numexpr\toclevel@section+4\relax}%
+  }{}%
+  % Reuse the ordinary starred part's typography and spacing.
+  \ifstrempty{#1}
+    {\part*{\wn@specialparthead{#2}{#2}}}%
+    {\part*{\wn@specialparthead{#1}{#2}}}%
+  % A special part has a title and hyperlink, but no reference number.
+  \let\@currentlabel\@empty
+  \def\@currentcounter{specialpart}%
+  \@ifundefined{NR@gettitle}
+    {\def\@currentlabelname{#2}}{\NR@gettitle{#2}}%
+  \ignorespaces
+}{%
+  \par
+  \expandafter\forcsvlist\expandafter\wn@restorespecialcounter
+    \expandafter{\wn@specialcounterlist}%
+  \ignorespacesafterend
+}
+
+% Hyperref remains optional. Load it after this package when desired.
+\AtBeginDocument{%
+  % Keep the larger heading and the start of its text together.
+  \pretocmd{\part}{\Needspace{10\baselineskip}}{}{%
+    \PackageWarningNoLine{wondersnotes}{Could not reserve space before part headings}}%
+  \ifwn@martelli\else
+    \expandafter\forcsvlist\expandafter\wn@hypertheorem
+      \expandafter{\wn@theoremlist}%
+  \fi
+  \@ifpackageloaded{hyperref}{%
+    \ifwn@martelli
+      \renewcommand*{\theHfigure}{\theHsection.\arabic{figure}}%
+      \renewcommand*{\theHtable}{\theHsection.\arabic{table}}%
+    \fi
+    % Keep a plain asterisk in PDF bookmarks, without formatting tokens.
+    \pdfstringdefDisableCommands{\def\advancedsectionmark{ *}}%
+    \hypersetup{
+      colorlinks=true,
+      allcolors=blue
+    }%
+  }{}%
+}
+
+\endinput

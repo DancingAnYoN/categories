@@ -1,0 +1,130 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage{pdfpages}
+
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{tocloft}
+\usepackage{csquotes}
+
+\usepackage{quiver}
+\usepackage{extarrows}
+\usepackage{framed}
+\usepackage[]{mdframed}
+\usepackage{esint}
+\usepackage{cases}
+%\usepackage{quotes}
+
+\usepackage[martelli]{wondersnotes}
+%\usepackage[termes,mathpazo]{wondersnotes}
+%\usepackage[palatino,mathpazo]{wondersnotes}
+%\usepackage{martellibook}
+\usepackage{customtoc}
+\renewcommand{\cftsubsecdotsep}{\cftnodots}
+
+\newcommand{\vs}[0]{\vspace{5 mm}}
+\newcommand{\inclusion}{\hookrightarrow}
+\newcommand{\card}[1]{\lvert #1 \rvert} 
+%\newcommand{\bold}[1]{\textbf{#1}} 
+\newcommand{\ital}[1]{\textit{#1}}
+\newcommand{\und}[2]{#1_{#2}}
+\newcommand{\pow}[2]{#1^{#2}}
+\newcommand{\undpow}[3]{#1_{#2}^{#3}}
+\DeclareMathOperator{\Image}{Im} 
+\newcommand{\fundwb}[1]{\pi_{1}(#1)}
+\newcommand{\fund}[2]{\pi_{1}(#1,#2)}
+\newcommand{\tild}[1]{\widetilde{#1}}
+\newcommand{\primepow}[1]{\pow{#1}{\prime}}
+%\newcommand{\norm}[1]{\Vert{#1}}
+% -------------------------------------
+\newcommand{\set}[1]{\{#1\}}
+
+\pgfmathdeclarefunction{Tc}{2}{\pgfmathparse{(atan(#1+#2)+atan(#1-#2))/90}}
+\pgfmathdeclarefunction{Xc}{2}{\pgfmathparse{(atan(#1+#2)-atan(#1-#2))/90}}
+%   #1 = t , #2 = x
+
+
+
+\newcommand{\textgreek}[1]{\begingroup\fontencoding{LGR}\selectfont#1\endgroup}
+
+
+\newcommand{\sfop}[1]{\mathop{\mathsf{#1}}\nolimits}
+
+\newcommand{\vol}{\sfop{vol}}
+\newcommand{\sdet}{\sfop{det}}
+%\newcommand{\trace}{\sfop{tr}}
+\newcommand{\diag}{\sfop{diag}}
+\newcommand{\const}{\sfop{const}}
+\newcommand{\T}{\mathsf{T}}
+
+% Macros for subsystem codes
+
+\newcommand{\pp}[1]{\pow{#1}{\prime}}
+
+\newcommand{\KitaevSigmas}[1]{\pow{\tild{\sigma}}{#1}}
+
+
+
+\newcommand{\Pauli}[1]{\mathds{P}_{#1}}
+
+\newcommand{\ProjPauli}[1]{P \mathds{P}_{#1}}
+
+\newcommand{\Centralizer}[1]{\mbf{C}(#1)}
+
+\newcommand{\Normalizer}[1]{\mbf{N}(#1)}
+
+\newcommand{\Stab}[0]{\mbf{S}}
+
+\newcommand{\gGauge}[0]{\mathcal{G}}
+
+\newcommand{\gLogical}[0]{\mathcal{L}}
+
+\newcommand{\qcode}[3]{[[#1,#2,#3]]}
+
+\newcommand{\qsscode}[4]{[[#1,#2,#3,#4]]}
+
+\newcommand{\ol}[1]{\overline{#1}}
+
+\newcommand{\qt}[1]{``#1''}
+
+\newcommand{\stack}[0]{\circledast}
+
+\newcommand{\mbf}[1]{\mathbf{#1}}
+\newcommand{\mc}[1]{\mathcal{#1}}
+%\newcommand{\ital}[1]{\textit{#1}}
+\newcommand{\mean}[1]{\langle #1 \rangle}
+\newcommand{\subs}[0]{\subset}
+\newcommand{\brac}[1]{\left( #1 \right)}
+\newcommand{\prim}[1]{#1^{\prime}}
+\newcommand{\inner}[2]{\langle #1 , #2 \rangle}
+\newcommand{\dbar}{\mathop{}\!\text{\dj}}
+
+
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    allcolors=blue       % Sets all link types to blue at once
+}
+
+\begin{document}
+
+\includepdf[pages=1]{Wonders_of_Category_Theory_A4_No_Nodes.pdf}
+
+\tableofcontents
+\clearpage
+
+\part{Basic Category Theory}
+
+\part{Categorical Aspects of Topological Field Theories}
+
+\part{Categorical Symmetries in Quantum Field Theories}
+
+\part{Topological Orders and Anyons} 
+
+\part{Higher Gauge Theories}
+\nocite{*}
+\bibliographystyle{plain}
+\bibliography{bib}
+
+
+\end{document}
